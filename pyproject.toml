@@ -1,0 +1,42 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "phishing-detection"
+version = "0.1.0"
+description = "Phishing website detection: Decision Tree, KNN, Logistic Regression, Random Forest and SVM combined by majority vote"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = [
+    "numpy",
+    "pandas>=3.0",          # the preprocessing uses select_dtypes(include="str"), which needs pandas 3
+    "scikit-learn",
+    "joblib",
+]
+
+[project.optional-dependencies]
+notebooks = ["jupyterlab", "matplotlib"]
+
+[project.scripts]
+phishing-train = "phishing_detection.train:main"
+phishing-predict = "phishing_detection.predict:main"
+
+[dependency-groups]
+dev = ["pytest", "ruff", "pre-commit"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/phishing_detection"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 110
+extend-exclude = ["*.ipynb"]   # the notebook is kept as written
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]

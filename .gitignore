@@ -1,0 +1,21 @@
+# Data: never commit the dataset (size and license). See data/README.md
+data/*.csv
+
+# Generated artifacts
+predictions*.csv
+models/*.joblib
+
+# Python / tooling
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+
+# Jupyter / OS / IDE
+.ipynb_checkpoints/
+.DS_Store
+.vscode/
+.idea/

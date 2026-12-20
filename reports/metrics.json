@@ -1,0 +1,34 @@
+{
+  "source": "values read from the outputs of the five original notebooks (accuracy on the full test set; errors derived from it); overwritten by `phishing-train`. The majority vote is computed when the notebook or `phishing-train` is run.",
+  "seed": 21,
+  "n_train_rows": 187989,
+  "n_test_rows": 46998,
+  "n_features_after_preprocessing": 318,
+  "class_names": {
+    "0": "Phishing",
+    "1": "Legitimate"
+  },
+  "results": {
+    "Decision Tree": {
+      "accuracy": 1.0,
+      "errors": 0
+    },
+    "KNN": {
+      "accuracy": 0.9989148474403166,
+      "errors": 51
+    },
+    "Logistic Regression": {
+      "accuracy": 0.9998510574918081,
+      "errors": 7
+    },
+    "Random Forest": {
+      "accuracy": 0.9999787224988297,
+      "errors": 1
+    },
+    "SVM": {
+      "accuracy": 0.9997446699859569,
+      "errors": 12
+    },
+    "Majority vote": null
+  }
+}
