@@ -14,6 +14,7 @@ import time
 from pathlib import Path
 
 import joblib
+from sklearn.dummy import DummyClassifier
 
 from .config import CLASS_NAMES, DATA_FILE, ROOT, SEED
 from .data import load_dataset, split
@@ -32,6 +33,7 @@ def run(
     max_rows: int | None = None,
     models: list[str] | None = None,
     seed: int = SEED,
+    ablation: bool = False,
 ) -> dict:
     chosen = make_models()
     if models:
@@ -46,32 +48,56 @@ def run(
     X_train, X_test, y_train, y_test = split(df, seed)
     log.info("rows: train %d | test %d", len(X_train), len(X_test))
 
-    preprocessor = build_preprocessor(X_train)
-    X_train_p = preprocessor.fit_transform(X_train)
-    X_test_p = preprocessor.transform(X_test)
-    log.info("features after preprocessing: %d", X_train_p.shape[1])
-
-    fitted, predictions, results = {}, {}, {}
-    for name, model in chosen.items():
+    def evaluate(X_tr, X_te, estimators):
+        prep = build_preprocessor(X_tr)
+        X_tr_p = prep.fit_transform(X_tr)
+        X_te_p = prep.transform(X_te)
+        fitted_, predictions_, results_ = {}, {}, {}
+        # The baseline gets the same timing fields as every model, so all
+        # entries in metrics.json share one schema.
         t0 = time.time()
-        model.fit(X_train_p, y_train)
+        baseline = DummyClassifier(strategy="most_frequent").fit(X_tr_p, y_train)
         fit_s = time.time() - t0
         t0 = time.time()
-        y_hat = model.predict(X_test_p)
+        baseline_pred = baseline.predict(X_te_p)
         predict_s = time.time() - t0
-        fitted[name], predictions[name] = model, y_hat
-        results[name] = {**score(y_test, y_hat), "fit_seconds": fit_s, "predict_seconds": predict_s}
-        log.info(
-            "%-20s accuracy=%.5f errors=%d (fit %.1fs, predict %.1fs)",
-            name,
-            results[name]["accuracy"],
-            results[name]["errors"],
-            fit_s,
-            predict_s,
-        )
+        results_["Majority-class baseline"] = {
+            **score(y_test, baseline_pred),
+            "fit_seconds": fit_s,
+            "predict_seconds": predict_s,
+        }
+        for name, model in estimators.items():
+            t0 = time.time()
+            model.fit(X_tr_p, y_train)
+            fit_s = time.time() - t0
+            t0 = time.time()
+            y_hat = model.predict(X_te_p)
+            predict_s = time.time() - t0
+            fitted_[name], predictions_[name] = model, y_hat
+            results_[name] = {**score(y_test, y_hat), "fit_seconds": fit_s, "predict_seconds": predict_s}
+            log.info(
+                "%-20s accuracy=%.5f errors=%d (fit %.1fs, predict %.1fs)",
+                name,
+                results_[name]["accuracy"],
+                results_[name]["errors"],
+                fit_s,
+                predict_s,
+            )
+        results_[ENSEMBLE_NAME] = score(y_test, majority_vote(predictions_))
+        return prep, fitted_, results_, X_tr_p.shape[1]
 
-    ensemble = majority_vote(predictions)
-    results[ENSEMBLE_NAME] = score(y_test, ensemble)
+    preprocessor, fitted, results, n_features = evaluate(X_train, X_test, chosen)
+    log.info("features after preprocessing: %d", n_features)
+    ablation_results = None
+    if ablation:
+        if "URLSimilarityIndex" not in X_train.columns:
+            raise ValueError("ablation requested but URLSimilarityIndex is not in the dataset")
+        log.info("Ablation: retraining without URLSimilarityIndex")
+        _, _, ablation_results, _ = evaluate(
+            X_train.drop(columns=["URLSimilarityIndex"]),
+            X_test.drop(columns=["URLSimilarityIndex"]),
+            make_models() if not models else {k: v for k, v in make_models().items() if k in chosen},
+        )
     log.info(
         "%-20s accuracy=%.5f errors=%d",
         ENSEMBLE_NAME,
@@ -89,7 +115,9 @@ def run(
         "seed": seed,
         "n_train_rows": int(len(X_train)),
         "n_test_rows": int(len(X_test)),
-        "n_features_after_preprocessing": int(X_train_p.shape[1]),
+        "n_features_after_preprocessing": int(n_features),
+        "split": "stratified 80/20",
+        "ablation_without_URLSimilarityIndex": ablation_results,
         "class_names": {"0": CLASS_NAMES[0], "1": CLASS_NAMES[1]},
         "results": results,
     }
@@ -104,10 +132,11 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--max-rows", type=int, default=None, help="use a random subset of the rows (quick run)")
     p.add_argument("--models", nargs="+", choices=sorted(MODEL_NAMES), help="subset of models (odd number)")
     p.add_argument("--seed", type=int, default=SEED)
+    p.add_argument("--ablation", action="store_true", help="also retrain without URLSimilarityIndex (slow)")
     a = p.parse_args(argv)
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s", datefmt="%H:%M:%S")
-    run(a.data_file, a.output_dir, a.max_rows, a.models, a.seed)
+    run(a.data_file, a.output_dir, a.max_rows, a.models, a.seed, a.ablation)
     log.info("Saved models/phishing_models.joblib and reports/metrics.json")
 
 

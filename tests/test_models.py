@@ -43,3 +43,9 @@ def test_majority_vote_accepts_a_dict_and_rejects_even_counts():
     assert majority_vote({"a": [1, 0], "b": [1, 0], "c": [0, 0]}).tolist() == [1, 0]
     with pytest.raises(ValueError):
         majority_vote(np.array([[1, 0], [0, 1]]))
+
+
+def test_models_have_fixed_random_states():
+    models = make_models()
+    for name in ["Decision Tree", "Logistic Regression", "Random Forest", "SVM"]:
+        assert models[name].get_params()["random_state"] == 21

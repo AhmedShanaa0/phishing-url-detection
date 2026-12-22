@@ -1,34 +1,277 @@
 {
-  "source": "values read from the outputs of the five original notebooks (accuracy on the full test set; errors derived from it); overwritten by `phishing-train`. The majority vote is computed when the notebook or `phishing-train` is run.",
   "seed": 21,
   "n_train_rows": 187989,
   "n_test_rows": 46998,
-  "n_features_after_preprocessing": 318,
+  "n_features_after_preprocessing": 316,
+  "split": "stratified 80/20",
+  "ablation_without_URLSimilarityIndex": {
+    "Majority-class baseline": {
+      "accuracy": 0.5738542065619814,
+      "errors": 20028,
+      "phishing_precision": 0.0,
+      "phishing_recall": 0.0,
+      "phishing_f1": 0.0,
+      "confusion_matrix": [
+        [
+          0,
+          20028
+        ],
+        [
+          0,
+          26970
+        ]
+      ],
+      "fit_seconds": 0.010671615600585938,
+      "predict_seconds": 0.00013399124145507812
+    },
+    "Decision Tree": {
+      "accuracy": 0.998787182433295,
+      "errors": 57,
+      "phishing_precision": 0.9986018874519399,
+      "phishing_recall": 0.9985520271619732,
+      "phishing_f1": 0.9985769566845587,
+      "confusion_matrix": [
+        [
+          19999,
+          29
+        ],
+        [
+          28,
+          26942
+        ]
+      ],
+      "fit_seconds": 12.380874872207642,
+      "predict_seconds": 0.015166759490966797
+    },
+    "KNN": {
+      "accuracy": 0.9978296948806332,
+      "errors": 102,
+      "phishing_precision": 0.9976523476523477,
+      "phishing_recall": 0.9972538446175354,
+      "phishing_f1": 0.9974530563324011,
+      "confusion_matrix": [
+        [
+          19973,
+          55
+        ],
+        [
+          47,
+          26923
+        ]
+      ],
+      "fit_seconds": 0.048201560974121094,
+      "predict_seconds": 213.50862574577332
+    },
+    "Logistic Regression": {
+      "accuracy": 0.9993191199625516,
+      "errors": 32,
+      "phishing_precision": 0.9996002398560864,
+      "phishing_recall": 0.9988016776512882,
+      "phishing_f1": 0.9992007992007992,
+      "confusion_matrix": [
+        [
+          20004,
+          24
+        ],
+        [
+          8,
+          26962
+        ]
+      ],
+      "fit_seconds": 0.6774923801422119,
+      "predict_seconds": 0.005017995834350586
+    },
+    "Random Forest": {
+      "accuracy": 0.9997446699859569,
+      "errors": 12,
+      "phishing_precision": 0.9998501648186995,
+      "phishing_recall": 0.9995506291192331,
+      "phishing_f1": 0.9997003745318352,
+      "confusion_matrix": [
+        [
+          20019,
+          9
+        ],
+        [
+          3,
+          26967
+        ]
+      ],
+      "fit_seconds": 130.3953218460083,
+      "predict_seconds": 3.0167593955993652
+    },
+    "SVM": {
+      "accuracy": 0.9994893399719137,
+      "errors": 24,
+      "phishing_precision": 0.9999500149955014,
+      "phishing_recall": 0.9988516077491512,
+      "phishing_f1": 0.9994005095668682,
+      "confusion_matrix": [
+        [
+          20005,
+          23
+        ],
+        [
+          1,
+          26969
+        ]
+      ],
+      "fit_seconds": 167.63481426239014,
+      "predict_seconds": 24.43863606452942
+    },
+    "Majority vote": {
+      "accuracy": 0.9997872249882974,
+      "errors": 10,
+      "phishing_precision": 0.9999001098791329,
+      "phishing_recall": 0.9996005592170961,
+      "phishing_f1": 0.9997503121098626,
+      "confusion_matrix": [
+        [
+          20020,
+          8
+        ],
+        [
+          2,
+          26968
+        ]
+      ]
+    }
+  },
   "class_names": {
     "0": "Phishing",
     "1": "Legitimate"
   },
   "results": {
+    "Majority-class baseline": {
+      "accuracy": 0.5738542065619814,
+      "errors": 20028,
+      "phishing_precision": 0.0,
+      "phishing_recall": 0.0,
+      "phishing_f1": 0.0,
+      "confusion_matrix": [
+        [
+          0,
+          20028
+        ],
+        [
+          0,
+          26970
+        ]
+      ],
+      "fit_seconds": 0.018532752990722656,
+      "predict_seconds": 0.00015497207641601562
+    },
     "Decision Tree": {
       "accuracy": 1.0,
-      "errors": 0
+      "errors": 0,
+      "phishing_precision": 1.0,
+      "phishing_recall": 1.0,
+      "phishing_f1": 1.0,
+      "confusion_matrix": [
+        [
+          20028,
+          0
+        ],
+        [
+          0,
+          26970
+        ]
+      ],
+      "fit_seconds": 1.686250925064087,
+      "predict_seconds": 0.016518831253051758
     },
     "KNN": {
-      "accuracy": 0.9989148474403166,
-      "errors": 51
+      "accuracy": 0.9987659049321248,
+      "errors": 58,
+      "phishing_precision": 0.9991501699660068,
+      "phishing_recall": 0.9979528659876173,
+      "phishing_f1": 0.9985511590727418,
+      "confusion_matrix": [
+        [
+          19987,
+          41
+        ],
+        [
+          17,
+          26953
+        ]
+      ],
+      "fit_seconds": 0.05937004089355469,
+      "predict_seconds": 217.77708411216736
     },
     "Logistic Regression": {
-      "accuracy": 0.9998510574918081,
-      "errors": 7
+      "accuracy": 0.9997021149836163,
+      "errors": 14,
+      "phishing_precision": 1.0,
+      "phishing_recall": 0.9993009786299181,
+      "phishing_f1": 0.9996503671145297,
+      "confusion_matrix": [
+        [
+          20014,
+          14
+        ],
+        [
+          0,
+          26970
+        ]
+      ],
+      "fit_seconds": 0.7316329479217529,
+      "predict_seconds": 0.0073435306549072266
     },
     "Random Forest": {
-      "accuracy": 0.9999787224988297,
-      "errors": 1
+      "accuracy": 1.0,
+      "errors": 0,
+      "phishing_precision": 1.0,
+      "phishing_recall": 1.0,
+      "phishing_f1": 1.0,
+      "confusion_matrix": [
+        [
+          20028,
+          0
+        ],
+        [
+          0,
+          26970
+        ]
+      ],
+      "fit_seconds": 166.82071685791016,
+      "predict_seconds": 3.6635427474975586
     },
     "SVM": {
-      "accuracy": 0.9997446699859569,
-      "errors": 12
+      "accuracy": 0.9996808374824461,
+      "errors": 15,
+      "phishing_precision": 1.0,
+      "phishing_recall": 0.9992510485320552,
+      "phishing_f1": 0.9996253839814191,
+      "confusion_matrix": [
+        [
+          20013,
+          15
+        ],
+        [
+          0,
+          26970
+        ]
+      ],
+      "fit_seconds": 278.7083914279938,
+      "predict_seconds": 22.832067728042603
     },
-    "Majority vote": null
+    "Majority vote": {
+      "accuracy": 0.999914889995319,
+      "errors": 4,
+      "phishing_precision": 1.0,
+      "phishing_recall": 0.999800279608548,
+      "phishing_f1": 0.9999001298312195,
+      "confusion_matrix": [
+        [
+          20024,
+          4
+        ],
+        [
+          0,
+          26970
+        ]
+      ]
+    }
   }
 }

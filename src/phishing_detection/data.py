@@ -15,7 +15,7 @@ def load_dataset(path) -> pd.DataFrame:
 
 
 def split(df: pd.DataFrame, seed: int = SEED):
-    """80/20 split with a fixed seed, so every model sees exactly the same rows."""
+    """Stratified 80/20 split with a fixed seed, so every model sees exactly the same rows."""
     X = df.drop(columns=[TARGET])
     y = df[TARGET]
-    return train_test_split(X, y, random_state=seed, test_size=TEST_SIZE)
+    return train_test_split(X, y, random_state=seed, test_size=TEST_SIZE, stratify=y)
